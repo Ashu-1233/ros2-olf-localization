@@ -3,3 +3,8 @@ install/
 log/
 __pycache__/
 *.pyc
+
+# Benchmark raw bags and per-trial CSVs
+benchmarks/raw/
+benchmarks/csv/
+benchmarks/csv_gazebo/

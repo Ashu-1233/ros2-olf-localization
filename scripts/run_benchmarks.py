@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import csv
-import os
 import subprocess
-import sys
 import time
 from pathlib import Path
 
@@ -72,21 +70,37 @@ def main() -> None:
     parser = argparse.ArgumentParser(description='Run olf_worlds scenarios and export CSVs.')
     parser.add_argument('--duration', type=float, default=15.0, help='Seconds per scenario')
     parser.add_argument('--record-bag', action='store_true', help='Also record rosbag2 per scenario')
+    parser.add_argument(
+        '--gazebo',
+        action='store_true',
+        help='Launch olf_gazebo.launch.py instead of headless olf_sim.launch.py',
+    )
+    parser.add_argument(
+        '--csv-dir',
+        type=Path,
+        default=None,
+        help='Override CSV output directory (defaults to benchmarks/csv or benchmarks/csv_gazebo)',
+    )
     args = parser.parse_args()
 
     ws_root = Path.home() / 'olf_ws'
     scenarios_path = ws_root / 'src/olf_worlds/config/scenarios.yaml'
     scenarios = yaml.safe_load(scenarios_path.read_text())
 
+    launch_file = 'olf_gazebo.launch.py' if args.gazebo else 'olf_sim.launch.py'
+    default_csv_root = ws_root / ('benchmarks/csv_gazebo' if args.gazebo else 'benchmarks/csv')
+    csv_root = args.csv_dir if args.csv_dir is not None else default_csv_root
+
     rclpy.init()
     try:
         for name, cfg in scenarios.items():
-            print(f'[Member 1] Running scenario: {name} ({args.duration}s)')
-            out_dir = ws_root / 'benchmarks/csv' / name
+            mode_label = 'gazebo' if args.gazebo else 'headless'
+            print(f'[Member 1] Running scenario: {name} [{mode_label}, {args.duration}s]')
+            out_dir = csv_root / name
             out_dir.mkdir(parents=True, exist_ok=True)
 
             launch_cmd = [
-                'ros2', 'launch', 'olf_worlds', 'olf_sim.launch.py',
+                'ros2', 'launch', 'olf_worlds', launch_file,
                 f"source_x:={cfg['source_x']}",
                 f"source_y:={cfg['source_y']}",
                 f"wind_x:={cfg['wind_x']}",
@@ -98,10 +112,10 @@ def main() -> None:
 
             bag_proc = None
             if args.record_bag:
-                bag_dir = ws_root / 'benchmarks/raw' / f'{name}_{int(time.time())}'
+                bag_dir = ws_root / 'benchmarks/raw' / f'{name}_{mode_label}_{int(time.time())}'
                 bag_proc = subprocess.Popen([
                     'ros2', 'bag', 'record', '-o', str(bag_dir),
-                    '/gas_reading', '/search_status'
+                    '/gas_reading', '/search_status', '/odom', '/scan'
                 ])
 
             recorder = BenchmarkRecorder(
