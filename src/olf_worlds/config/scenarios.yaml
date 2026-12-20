@@ -1,0 +1,23 @@
+corridor_baseline:
+  source_x: 6.0
+  source_y: 0.0
+  wind_x: -0.35
+  wind_y: 0.0
+  threshold: 0.15
+  seed: 42
+
+recessed_trap:
+  source_x: 7.5
+  source_y: 1.2
+  wind_x: -0.25
+  wind_y: -0.05
+  threshold: 0.20
+  seed: 108
+
+high_intermittency:
+  source_x: 8.0
+  source_y: -0.8
+  wind_x: -0.55
+  wind_y: 0.08
+  threshold: 0.25
+  seed: 777
