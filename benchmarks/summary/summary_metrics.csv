@@ -1,4 +1,4 @@
 scenario,detection_rate_pct,peak_concentration,min_distance_m,wall_residence_frac,tumble_count,trap_events,source_found
-corridor_baseline,2.9,0.210,5.88,0.000,8,0,0
-high_intermittency,39.1,5.770,7.35,0.000,17,0,0
-recessed_trap,59.8,6.985,6.16,0.000,1,0,0
+corridor_baseline,14.2,0.946,6.00,0.000,7,0,0
+high_intermittency,50.9,13.636,6.00,0.000,17,0,0
+recessed_trap,51.7,12.050,6.00,0.000,16,0,0
