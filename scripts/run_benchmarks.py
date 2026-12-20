@@ -65,6 +65,18 @@ class BenchmarkRecorder(Node):
         self.gas_file.close()
         self.status_file.close()
 
+def _kill_gazebo_stack() -> None:
+    import subprocess, time
+    patterns = [
+        "gz sim",
+        "gz-sim",
+        "ruby.*gz",
+        "parameter_bridge",
+        "robot_state_publisher",
+    ]
+    for pat in patterns:
+        subprocess.run(["pkill", "-9", "-f", pat], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(2.0)
 
 def main() -> None:
     parser = argparse.ArgumentParser(description='Run olf_worlds scenarios and export CSVs.')
@@ -114,8 +126,8 @@ def main() -> None:
             if args.record_bag:
                 bag_dir = ws_root / 'benchmarks/raw' / f'{name}_{mode_label}_{int(time.time())}'
                 bag_proc = subprocess.Popen([
-                    'ros2', 'bag', 'record', '-o', str(bag_dir),
-                    '/gas_reading', '/search_status', '/odom', '/scan'
+                    "ros2", "bag", "record", "-o", str(bag_dir),
+                    "--topics", "/gas_reading", "/search_status", "/odom", "/scan",
                 ])
 
             recorder = BenchmarkRecorder(
