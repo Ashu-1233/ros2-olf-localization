@@ -1,0 +1,5 @@
+string scenario_id
+int64 seed
+---
+bool success
+string message

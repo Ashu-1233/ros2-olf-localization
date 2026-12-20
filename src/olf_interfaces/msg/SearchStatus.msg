@@ -1,0 +1,8 @@
+std_msgs/Header header
+string state
+float32 distance_to_source
+float32 wall_residence_fraction
+uint32 tumble_count
+uint32 trap_events
+float32 elapsed_sec
+bool source_found
